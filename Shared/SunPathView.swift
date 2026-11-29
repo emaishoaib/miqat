@@ -68,6 +68,7 @@ struct SunPathView: View {
             .padding(.vertical, 12)
         }
         #if os(macOS)
+        .scrollIndicators(.never)
         .onScrollGeometryChange(for: CGFloat.self) { geometry in
             (geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom).rounded(.up)
         } action: { _, height in
