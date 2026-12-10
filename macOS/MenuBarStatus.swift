@@ -37,9 +37,9 @@ final class MenuBarStatus {
     }
 
     func acknowledge() {
-        guard style != .normal, let next else { return }
+        guard let next, PrayerUrgency(timeUntilNext: next.begins.timeIntervalSinceNow) == .imminent else { return }
         acknowledgedPrayer = next.begins
-        style = .normal
+        style = .alert
     }
 
     private func observeTimetable() {
@@ -71,11 +71,13 @@ final class MenuBarStatus {
             ? Self.countdown(secondsLeft)
             : next.begins.formatted(date: .omitted, time: .shortened)
 
-        let urgency = acknowledgedPrayer == next.begins ? .normal : PrayerUrgency(timeUntilNext: remaining)
+        let urgency = PrayerUrgency(timeUntilNext: remaining)
         switch urgency {
         case .normal:
             style = .normal
         case .soon:
+            style = .alert
+        case .imminent where acknowledgedPrayer == next.begins:
             style = .alert
         case .imminent:
             blinkOn.toggle()
