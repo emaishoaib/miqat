@@ -106,6 +106,7 @@ def test_reads_todays_times_by_default(api):
     assert body["days"][0]["times"]["fajr"] == {
         "begins": "05:52:00",
         "jamaat": "06:30:00",
+        "khutbah": None,
     }
 
 

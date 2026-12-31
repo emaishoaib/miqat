@@ -53,6 +53,7 @@ class PrayerTime(Base):
     prayer: Mapped[Prayer] = mapped_column(PRAYER_TYPE)
     begins: Mapped[datetime.time]
     jamaat: Mapped[datetime.time | None]
+    khutbah: Mapped[datetime.time | None]
 
     mosque: Mapped[Mosque] = relationship(back_populates="prayer_times")
 

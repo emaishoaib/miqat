@@ -7,11 +7,13 @@ from app.timetables import DayTimes
 
 PRAYER_ORDER = list(Prayer)
 REQUIRED_PRAYERS = [prayer for prayer in Prayer if prayer is not Prayer.SUNRISE]
+FRIDAY = 4
 
 
 class TimeIn(BaseModel):
     begins: datetime.time
     jamaat: datetime.time | None = None
+    khutbah: datetime.time | None = None
 
 
 class DayIn(BaseModel):
@@ -59,6 +61,24 @@ def problems_on(day: DayIn) -> list[str]:
     for prayer, time in day.times.items():
         if time.jamaat is not None and time.jamaat < time.begins:
             problems.append(f"{day.date}: {prayer.value} jamaat is before it begins.")
+        if time.khutbah is not None and prayer is not Prayer.DHUHR:
+            problems.append(f"{day.date}: {prayer.value} can't have a khutbah.")
+    return problems + khutbah_problems_on(day)
+
+
+def khutbah_problems_on(day: DayIn) -> list[str]:
+    dhuhr = day.times.get(Prayer.DHUHR)
+    if dhuhr is None or dhuhr.khutbah is None:
+        return []
+
+    problems = []
+    if day.date.weekday() != FRIDAY:
+        problems.append(f"{day.date}: only a Friday can have a khutbah.")
+    if dhuhr.khutbah < dhuhr.begins:
+        problems.append(f"{day.date}: khutbah is before dhuhr begins.")
+    asr = day.times.get(Prayer.ASR)
+    if asr is not None and dhuhr.khutbah >= asr.begins:
+        problems.append(f"{day.date}: khutbah is after or with asr.")
     return problems
 
 
@@ -68,4 +88,12 @@ def as_day_times(timetable: TimetableIn) -> dict[datetime.date, DayTimes]:
             prayer: (time.begins, time.jamaat) for prayer, time in day.times.items()
         }
         for day in timetable.days
+    }
+
+
+def khutbahs_in(timetable: TimetableIn) -> dict[datetime.date, datetime.time]:
+    return {
+        day.date: day.times[Prayer.DHUHR].khutbah
+        for day in timetable.days
+        if day.times[Prayer.DHUHR].khutbah is not None
     }

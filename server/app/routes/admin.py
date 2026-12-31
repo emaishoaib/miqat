@@ -14,7 +14,14 @@ from app.missing import DAYS_AHEAD, mosques_needing_times
 from app.models import Mosque, PrayerTime
 from app.places import PlacesClient
 from app.timetables import save_timetable
-from app.uploads import DayIn, TimeIn, TimetableIn, as_day_times, problems_with
+from app.uploads import (
+    DayIn,
+    TimeIn,
+    TimetableIn,
+    as_day_times,
+    khutbahs_in,
+    problems_with,
+)
 
 
 class MosqueSummary(BaseModel):
@@ -184,7 +191,7 @@ def read_timetable(
         times, key=lambda time: (time.date, PRAYER_ORDER.index(time.prayer))
     ):
         days.setdefault(time.date, {})[time.prayer] = TimeIn(
-            begins=time.begins, jamaat=time.jamaat
+            begins=time.begins, jamaat=time.jamaat, khutbah=time.khutbah
         )
     return TimetableIn(
         days=[DayIn(date=day, times=day_times) for day, day_times in days.items()]
@@ -206,7 +213,9 @@ def upload_timetable(
     if problems:
         raise HTTPException(status_code=422, detail=problems)
 
-    save_timetable(session, mosque, as_day_times(timetable))
+    save_timetable(
+        session, mosque, as_day_times(timetable), khutbahs=khutbahs_in(timetable)
+    )
     session.commit()
     return {"version": timetable_version(mosque), "days_saved": len(timetable.days)}
 

@@ -21,6 +21,10 @@ DAY = {
 }
 
 
+def with_khutbah(khutbah):
+    return {**DAY, "dhuhr": {**DAY["dhuhr"], "khutbah": khutbah}}
+
+
 def days(*dates, times=DAY):
     return {"days": [{"date": date, "times": times} for date in dates]}
 
@@ -74,6 +78,33 @@ def test_stores_begin_and_jamaat_times(session, client):
     assert fajr.jamaat == datetime.time(6, 30)
 
 
+def test_stores_the_khutbah_with_fridays_dhuhr(session, client):
+    response = upload(client(), days("2026-11-06", times=with_khutbah("13:10")))
+
+    assert response.status_code == 200
+    khutbahs = {time.prayer: time.khutbah for time in saved_times(session)}
+    assert khutbahs.pop("dhuhr") == datetime.time(13, 10)
+    assert set(khutbahs.values()) == {None}
+
+
+def test_allows_a_friday_without_a_khutbah(session, client):
+    response = upload(client(), days("2026-11-06"))
+
+    assert response.status_code == 200
+    assert {time.khutbah for time in saved_times(session)} == {None}
+
+
+def test_reads_back_an_uploaded_khutbah(client):
+    api = client()
+    upload(api, days("2026-11-06", times=with_khutbah("13:10")))
+
+    body = api.get(
+        "/admin/mosques/masjid/timetable", params={"from": "2026-11-06"}, headers=AUTH
+    ).json()
+
+    assert body["days"][0]["times"]["dhuhr"]["khutbah"] == "13:10:00"
+
+
 @pytest.mark.parametrize(
     "headers",
     [{}, {"Authorization": "Bearer wrong-token"}, {"Authorization": TOKEN}],
@@ -114,6 +145,25 @@ def test_rejects_unknown_mosques(client):
                 times={**DAY, "isha": {"begins": "19:21", "jamaat": "19:00"}},
             ),
             "2026-11-01: isha jamaat is before it begins.",
+        ),
+        (
+            days("2026-11-05", times=with_khutbah("13:10")),
+            "2026-11-05: only a Friday can have a khutbah.",
+        ),
+        (
+            days("2026-11-06", times=with_khutbah("12:40")),
+            "2026-11-06: khutbah is before dhuhr begins.",
+        ),
+        (
+            days("2026-11-06", times=with_khutbah("15:14")),
+            "2026-11-06: khutbah is after or with asr.",
+        ),
+        (
+            days(
+                "2026-11-06",
+                times={**DAY, "asr": {**DAY["asr"], "khutbah": "15:20"}},
+            ),
+            "2026-11-06: asr can't have a khutbah.",
         ),
         (days("2026-11-01", "2026-11-01"), "2026-11-01 appears more than once."),
         (

@@ -13,12 +13,14 @@ def save_timetable(
     mosque: Mosque,
     days: dict[datetime.date, DayTimes],
     now: datetime.datetime | None = None,
+    khutbahs: dict[datetime.date, datetime.time] | None = None,
 ) -> None:
     session.execute(
         delete(PrayerTime).where(
             PrayerTime.place_id == mosque.place_id, PrayerTime.date.in_(list(days))
         )
     )
+    khutbahs = khutbahs or {}
     for day, times in days.items():
         for prayer, (begins, jamaat) in times.items():
             session.add(
@@ -28,6 +30,7 @@ def save_timetable(
                     prayer=prayer,
                     begins=begins,
                     jamaat=jamaat,
+                    khutbah=khutbahs.get(day) if prayer is Prayer.DHUHR else None,
                 )
             )
     mosque.timetable_version = (mosque.timetable_version or 0) + 1
