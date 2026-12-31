@@ -303,7 +303,7 @@ private struct Header: View {
                 #if os(macOS)
                 if let mosqueToCheck = source.mosqueToCheck(nearby: nearbyMosque) {
                     Button {
-                        openURL(mosqueToCheck.websiteMarkedWithPlace)
+                        openURL(mosqueToCheck.website)
                     } label: {
                         Image(systemName: "globe")
                             .frame(width: 24, height: 24)
