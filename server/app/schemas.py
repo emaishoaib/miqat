@@ -32,6 +32,7 @@ class PrayerTimeOut(BaseModel):
     prayer: Prayer
     begins: datetime.datetime
     jamaat: datetime.datetime | None
+    khutbah: datetime.datetime | None = None
 
 
 class DayOut(BaseModel):

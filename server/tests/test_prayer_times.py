@@ -294,10 +294,31 @@ def test_returns_every_upcoming_day_with_times_in_local_time(session, client):
         "prayer": "fajr",
         "begins": "2027-06-01T03:00:00+01:00",
         "jamaat": "2027-06-01T03:30:00+01:00",
+        "khutbah": None,
     }
     assert [time["prayer"] for time in body["days"][0]["times"]] == [
         prayer.value for prayer in Prayer
     ]
+
+
+def test_sends_the_khutbah_with_fridays_dhuhr(session, client):
+    friday = datetime.date(2027, 6, 4)
+    mosque = add_mosque(session, "masjid", {})
+    save_timetable(
+        session, mosque, {friday: DAY}, khutbahs={friday: datetime.time(13, 20)}
+    )
+    session.commit()
+
+    body = client(["masjid"]).get("/prayer-times", params=SOLIHULL).json()
+
+    times = {time["prayer"]: time for time in body["days"][0]["times"]}
+    assert times["dhuhr"] == {
+        "prayer": "dhuhr",
+        "begins": "2027-06-04T13:05:00+01:00",
+        "jamaat": "2027-06-04T13:30:00+01:00",
+        "khutbah": "2027-06-04T13:20:00+01:00",
+    }
+    assert times["asr"]["khutbah"] is None
 
 
 def test_returns_the_days_before_today_first(session, client):
@@ -480,6 +501,7 @@ def test_falls_back_to_the_city_times_when_no_mosque_has_times(session, client):
         "prayer": "fajr",
         "begins": "2027-05-25T03:00:00+01:00",
         "jamaat": None,
+        "khutbah": None,
     }
 
 

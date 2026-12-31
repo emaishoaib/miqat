@@ -154,6 +154,9 @@ def timetable_response(
                 jamaat=datetime.datetime.combine(time.date, time.jamaat, zone)
                 if time.jamaat
                 else None,
+                khutbah=datetime.datetime.combine(time.date, time.khutbah, zone)
+                if time.khutbah
+                else None,
             )
         )
     mosque_out = MosqueOut(
