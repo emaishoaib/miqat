@@ -73,6 +73,26 @@ struct TimetableCacheTests {
         #expect(cache.load()?.nearbyMosque == nearby)
     }
 
+    @Test func readsAPrayerTimeSavedBeforeItHadAKhutbah() throws {
+        let saved = Data(#"{"prayer":"dhuhr","begins":0}"#.utf8)
+
+        let time = try JSONDecoder().decode(PrayerTime.self, from: saved)
+
+        #expect(time.khutbah == nil)
+    }
+
+    @Test func keepsTheKhutbahWhenSaved() {
+        let cache = TimetableCache(suiteName: suiteName)
+        defer { UserDefaults().removePersistentDomain(forName: suiteName) }
+        let begins = Date(timeIntervalSince1970: 0)
+        let khutbah = Date(timeIntervalSince1970: 1_440)
+        let day = PrayerDay(date: begins, times: [PrayerTime(prayer: .dhuhr, begins: begins, khutbah: khutbah)])
+
+        cache.save(PrayerTimesResponse(source: .city(name: "Solihull"), days: [day]))
+
+        #expect(cache.load()?.days.first?.time(for: .dhuhr)?.khutbah == khutbah)
+    }
+
     @Test func returnsTheLastSavedCoordinate() {
         let cache = TimetableCache(suiteName: suiteName)
         defer { UserDefaults().removePersistentDomain(forName: suiteName) }

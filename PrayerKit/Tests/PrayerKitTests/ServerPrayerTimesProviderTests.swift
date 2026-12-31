@@ -134,6 +134,36 @@ struct ServerPrayerTimesProviderTests {
         #expect(response.source == .city(name: "Solihull", method: "Moonsighting Committee Worldwide", asrSchool: "Hanafi"))
     }
 
+    @Test func readsTheKhutbahWithFridaysDhuhr() throws {
+        let fridayBody = Data("""
+        {
+          "version": "masjid:3",
+          "city": {"id": "solihull", "name": "Solihull"},
+          "time_zone": "Europe/London",
+          "days": [
+            {
+              "date": "2027-06-04",
+              "times": [
+                {"prayer": "dhuhr", "begins": "2027-06-04T13:06:00+01:00", "jamaat": "2027-06-04T13:30:00+01:00", "khutbah": "2027-06-04T13:20:00+01:00"}
+              ]
+            }
+          ]
+        }
+        """.utf8)
+
+        let response = try #require(try ServerPrayerTimesProvider.response(from: fridayBody, statusCode: 200))
+
+        let dhuhr = try #require(response.days.first?.time(for: .dhuhr))
+        #expect(dhuhr.khutbah == (try Date("2027-06-04T12:20:00Z", strategy: .iso8601)))
+    }
+
+    @Test func readsAPrayerTimeWithoutAKhutbah() throws {
+        let response = try #require(try ServerPrayerTimesProvider.response(from: body, statusCode: 200))
+
+        let fajr = try #require(response.days.first?.time(for: .fajr))
+        #expect(fajr.khutbah == nil)
+    }
+
     @Test func readsTheNearbyMosqueWithTheCityTimes() throws {
         let cityBody = Data("""
         {
