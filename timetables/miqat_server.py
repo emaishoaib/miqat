@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[1]
 RELEASE_CONFIG = REPO_ROOT / "Config/Release.xcconfig"
 SERVER_HOST_SETTING = "MIQAT_SERVER_HOST"
 ADMIN_TOKEN_SECRET = "admin-token"
