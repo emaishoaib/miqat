@@ -134,7 +134,7 @@ struct ServerPrayerTimesProviderTests {
         #expect(response.source == .city(name: "Solihull", method: "Moonsighting Committee Worldwide", asrSchool: "Hanafi"))
     }
 
-    @Test func readsTheKhutbahWithFridaysDhuhr() throws {
+    @Test func showsTheKhutbahInPlaceOfFridaysDhuhr() throws {
         let fridayBody = Data("""
         {
           "version": "masjid:3",
@@ -154,7 +154,36 @@ struct ServerPrayerTimesProviderTests {
         let response = try #require(try ServerPrayerTimesProvider.response(from: fridayBody, statusCode: 200))
 
         let dhuhr = try #require(response.days.first?.time(for: .dhuhr))
-        #expect(dhuhr.khutbah == (try Date("2027-06-04T12:20:00Z", strategy: .iso8601)))
+        let khutbah = try Date("2027-06-04T12:20:00Z", strategy: .iso8601)
+        #expect(dhuhr.name == "Khutbah")
+        #expect(dhuhr.khutbah == khutbah)
+        #expect(dhuhr.begins == khutbah)
+        #expect(dhuhr.jamaat == nil)
+    }
+
+    @Test func showsDhuhrOnAFridayWithoutAKhutbah() throws {
+        let fridayBody = Data("""
+        {
+          "version": "masjid:3",
+          "city": {"id": "solihull", "name": "Solihull"},
+          "time_zone": "Europe/London",
+          "days": [
+            {
+              "date": "2027-06-04",
+              "times": [
+                {"prayer": "dhuhr", "begins": "2027-06-04T13:06:00+01:00", "jamaat": "2027-06-04T13:30:00+01:00", "khutbah": null}
+              ]
+            }
+          ]
+        }
+        """.utf8)
+
+        let response = try #require(try ServerPrayerTimesProvider.response(from: fridayBody, statusCode: 200))
+
+        let dhuhr = try #require(response.days.first?.time(for: .dhuhr))
+        #expect(dhuhr.name == "Dhuhr")
+        #expect(dhuhr.begins == (try Date("2027-06-04T12:06:00Z", strategy: .iso8601)))
+        #expect(dhuhr.jamaat == (try Date("2027-06-04T12:30:00Z", strategy: .iso8601)))
     }
 
     @Test func readsAPrayerTimeWithoutAKhutbah() throws {

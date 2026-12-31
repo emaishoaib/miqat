@@ -93,6 +93,11 @@ private struct ServerTimetable: Decodable {
         let begins: Date
         let jamaat: Date?
         let khutbah: Date?
+
+        var prayerTime: PrayerTime {
+            guard let khutbah else { return PrayerTime(prayer: prayer, begins: begins, jamaat: jamaat) }
+            return PrayerTime(prayer: prayer, begins: khutbah, khutbah: khutbah)
+        }
     }
 
     let version: String
@@ -116,7 +121,7 @@ private struct ServerTimetable: Decodable {
         let prayerDays = try days.map { day in
             PrayerDay(
                 date: calendar.startOfDay(for: try dateFormat.parse(day.date)),
-                times: day.times.map { PrayerTime(prayer: $0.prayer, begins: $0.begins, jamaat: $0.jamaat, khutbah: $0.khutbah) },
+                times: day.times.map(\.prayerTime),
                 source: Self.source(mosque: day.mosque, city: day.city)
             )
         }

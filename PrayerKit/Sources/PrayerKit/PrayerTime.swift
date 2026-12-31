@@ -14,6 +14,6 @@ public struct PrayerTime: Codable, Hashable, Sendable {
     }
 
     public var name: String {
-        prayer.name
+        khutbah == nil ? prayer.name : "Khutbah"
     }
 }
