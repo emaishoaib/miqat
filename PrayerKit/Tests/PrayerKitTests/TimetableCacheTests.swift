@@ -93,6 +93,39 @@ struct TimetableCacheTests {
         #expect(cache.load()?.days.first?.time(for: .dhuhr)?.khutbah == khutbah)
     }
 
+    @Test func knowsATimetableSavedByThisAppVersion() {
+        let cache = TimetableCache(suiteName: suiteName, appVersion: "10")
+        defer { UserDefaults().removePersistentDomain(forName: suiteName) }
+
+        cache.save(PrayerTimesResponse(source: .city(name: "Solihull"), days: []))
+
+        #expect(cache.wasSavedByThisAppVersion)
+    }
+
+    @Test func keepsATimetableSavedByAnotherAppVersion() {
+        let olderApp = TimetableCache(suiteName: suiteName, appVersion: "9")
+        let updatedApp = TimetableCache(suiteName: suiteName, appVersion: "10")
+        defer { UserDefaults().removePersistentDomain(forName: suiteName) }
+        let response = PrayerTimesResponse(source: .city(name: "Solihull"), days: [])
+
+        olderApp.save(response)
+
+        #expect(!updatedApp.wasSavedByThisAppVersion)
+        #expect(updatedApp.load() == response)
+    }
+
+    @Test func doesNotCountATimetableSavedWithoutAnAppVersion() throws {
+        let cache = TimetableCache(suiteName: suiteName, appVersion: "10")
+        defer { UserDefaults().removePersistentDomain(forName: suiteName) }
+        let response = PrayerTimesResponse(source: .city(name: "Solihull"), days: [])
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+
+        defaults.set(try JSONEncoder().encode(response), forKey: "timetable")
+
+        #expect(cache.load() == response)
+        #expect(!cache.wasSavedByThisAppVersion)
+    }
+
     @Test func returnsTheLastSavedCoordinate() {
         let cache = TimetableCache(suiteName: suiteName)
         defer { UserDefaults().removePersistentDomain(forName: suiteName) }

@@ -82,7 +82,7 @@ final class TimetableModel {
     }
 
     private var currentVersion: String? {
-        guard case .loaded(let response) = state else { return nil }
+        guard case .loaded(let response) = state, cache.wasSavedByThisAppVersion else { return nil }
         return response.version
     }
 }

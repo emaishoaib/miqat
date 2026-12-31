@@ -6,15 +6,27 @@ public struct TimetableCache: Sendable {
 
     private static let key = "timetable"
     private static let coordinateKey = "coordinate"
+    private static let appVersionKey = "timetableAppVersion"
+
+    public static var currentAppVersion: String? {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+    }
 
     private let suiteName: String
+    private let appVersion: String?
 
-    public init(suiteName: String) {
+    public init(suiteName: String, appVersion: String? = Self.currentAppVersion) {
         self.suiteName = suiteName
+        self.appVersion = appVersion
+    }
+
+    public var wasSavedByThisAppVersion: Bool {
+        appVersion != nil && defaults?.string(forKey: Self.appVersionKey) == appVersion
     }
 
     public func save(_ response: PrayerTimesResponse) {
         defaults?.set(try? JSONEncoder().encode(response), forKey: Self.key)
+        defaults?.set(appVersion, forKey: Self.appVersionKey)
     }
 
     public func load() -> PrayerTimesResponse? {
