@@ -18,7 +18,7 @@ struct NextPrayerRectangularView: View {
                 Text(HijriDate.formatted(hijriDate))
                     .minimumScaleFactor(0.8)
                 HStack(spacing: 6) {
-                    Text(next.prayer.name)
+                    Text(next.name)
                         .fontWeight(.semibold)
                     Text(NextPrayerComplicationView.shortTime(next.begins))
                 }

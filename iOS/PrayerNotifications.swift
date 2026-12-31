@@ -68,7 +68,7 @@ private struct Alert {
     var request: UNNotificationRequest {
         let begins = time.begins.formatted(date: .omitted, time: .shortened)
         let content = UNMutableNotificationContent()
-        content.title = time.prayer.name
+        content.title = time.name
         content.body = minutesBefore == 0 ? "Begins at \(begins)" : "Begins in \(minutesBefore) minutes, at \(begins)"
         content.sound = NotificationSettings.sound.notificationSound
 

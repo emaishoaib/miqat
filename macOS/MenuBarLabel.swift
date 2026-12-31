@@ -9,7 +9,7 @@ enum MenuBarLabel {
 
         if let next = status.next,
            let image = image(
-               name: next.prayer.name,
+               name: next.name,
                time: status.detail,
                style: status.style,
                size: size

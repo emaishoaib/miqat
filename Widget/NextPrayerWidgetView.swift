@@ -16,7 +16,7 @@ struct NextPrayerWidgetView: View {
                     hijriDate: response.day(containing: next.begins)?.hijriDate(at: entry.date) ?? entry.date
                 )
             default:
-                Text("\(next.prayer.name) \(next.begins.formatted(date: .omitted, time: .shortened))")
+                Text("\(next.name) \(next.begins.formatted(date: .omitted, time: .shortened))")
             }
         } else {
             Text("Open Miqat to load prayer times")

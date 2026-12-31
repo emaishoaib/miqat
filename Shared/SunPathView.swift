@@ -404,7 +404,7 @@ private struct PrayerRow: View {
 
     var body: some View {
         HStack {
-            Text(time.prayer.name)
+            Text(time.name)
             Spacer()
             Text(time.begins.formatted(date: .omitted, time: .shortened))
                 .frame(width: PrayerList.columnWidth, alignment: .trailing)

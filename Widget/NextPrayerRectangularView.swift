@@ -9,7 +9,7 @@ struct NextPrayerRectangularView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(HijriDate.formatted(hijriDate))
             HStack(spacing: 6) {
-                Text(next.prayer.name)
+                Text(next.name)
                     .fontWeight(.semibold)
                 Text(next.begins.formatted(date: .omitted, time: .shortened))
             }

@@ -72,7 +72,7 @@ private struct PrayerGrid: View {
             ForEach(day.times, id: \.prayer) { time in
                 let isNext = time == next
                 VStack(spacing: 0) {
-                    Text(time.prayer.name)
+                    Text(time.name)
                     Text(time.begins.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()))
                         .monospacedDigit()
                 }

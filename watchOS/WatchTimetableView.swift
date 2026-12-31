@@ -44,7 +44,7 @@ struct WatchTimetableView: View {
                                 .fill(Palette.ink.opacity(0.15))
                                 .frame(height: 0.5)
                             HStack {
-                                Text(time.prayer.name)
+                                Text(time.name)
                                 Spacer()
                                 Text(time.begins.formatted(date: .omitted, time: .shortened))
                             }

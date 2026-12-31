@@ -15,9 +15,9 @@ struct NextPrayerComplicationView: View {
             case .accessoryCorner:
                 Text(Self.shortTime(next.begins))
                     .monospacedDigit()
-                    .widgetLabel { Text(next.prayer.name) }
+                    .widgetLabel { Text(next.name) }
             default:
-                Text("\(next.prayer.name) \(next.begins.formatted(date: .omitted, time: .shortened))")
+                Text("\(next.name) \(next.begins.formatted(date: .omitted, time: .shortened))")
             }
         } else {
             Image(systemName: "moon.stars")

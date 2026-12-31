@@ -10,4 +10,8 @@ public struct PrayerTime: Codable, Hashable, Sendable {
         self.begins = begins
         self.jamaat = jamaat
     }
+
+    public var name: String {
+        prayer.name
+    }
 }
