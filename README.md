@@ -18,7 +18,7 @@ Most prayer apps work the times out from the sun, but your mosque publishes its 
 
 **Mac menu bar** -- the next prayer's time or a countdown to it in the menu bar, or the time that turns into a countdown in the last hour, with the whole day in a pop-up underneath.
 
-**Adding timetables** -- a Chrome extension reads a mosque's timetable off its website with Claude Code and uploads it to Miqat once you've checked it. Its own README in `chrome/` covers how it works.
+**Renewing timetables** -- a scheduled Claude Code task reads the next month off a mosque's website when its timetable is about to run out and uploads it to Miqat once every time passes the checks.
 
 ## How it works
 
